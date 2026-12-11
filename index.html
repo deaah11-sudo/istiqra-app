@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الاستقراء الاستشاري - بمنهج السيد محمد باقر الصدر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#0B131E',
+            surface: '#121D2D',
+            gold: {
+              DEFAULT: '#E5A93C',
+              light: '#F3C66F',
+              dark: '#B88122',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    #istiqra-app {
+      background-color: #0B131E;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(229, 169, 60, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(14, 116, 144, 0.12) 0%, transparent 50%);
+      color: #F1F5F9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #istiqra-app .glass-card {
+      background: rgba(20, 31, 47, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    #istiqra-app .glass-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 0.2s ease;
+    }
+
+    #istiqra-app .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(229, 169, 60, 0.4);
+    }
+
+    #istiqra-app .glass-pill.active {
+      background: linear-gradient(135deg, rgba(229, 169, 60, 0.2), rgba(16, 185, 129, 0.15));
+      border-color: #E5A93C;
+      color: #FDE68A;
+    }
+
+    #istiqra-app .gold-cta {
+      background: linear-gradient(135deg, #E5A93C 0%, #D99426 100%);
+      color: #0B131E;
+      box-shadow: 0 6px 24px rgba(229, 169, 60, 0.35);
+      transition: all 0.22s ease;
+    }
+
+    #istiqra-app .gold-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px rgba(229, 169, 60, 0.48);
+    }
+
+    #istiqra-app .option-card {
+      background: rgba(15, 24, 38, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    #istiqra-app .option-card:hover {
+      border-color: rgba(229, 169, 60, 0.35);
+      background: rgba(24, 37, 56, 0.88);
+    }
+
+    #istiqra-app .option-card.selected {
+      background: linear-gradient(135deg, rgba(229, 169, 60, 0.16), rgba(16, 185, 129, 0.12));
+      border-color: #E5A93C;
+      box-shadow: 0 0 0 1px rgba(229, 169, 60, 0.35);
+    }
+
+    #istiqra-app .fade-in {
+      animation: isqFadeIn 0.3s ease forwards;
+    }
+
+    @keyframes isqFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #istiqra-app .gauge-ring {
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-200 m-0">
+
+  <div id="istiqra-app">
+    <div id="isq-toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden">
+      <div class="glass-card px-5 py-3 rounded-2xl border border-amber-400/40 text-sm font-medium text-amber-100 shadow-2xl flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="isq-toast-message"></span>
+      </div>
+    </div>
+
+    <div class="max-w-2xl mx-auto px-4 py-6 sm:py-10 flex flex-col min-h-screen justify-between">
+      <header class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl glass-card border border-amber-400/25 mb-3 shadow-lg">
+          <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="isqScaleGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34D399" />
+                <stop offset="100%" stop-color="#E5A93C" />
+              </linearGradient>
+            </defs>
+            <path d="M24 8V38" stroke="url(#isqScaleGrad)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 39C16 37 21 37.5 24 39.5C27 37.5 32 37 36 39" stroke="url(#isqScaleGrad)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M10 16L38 16" stroke="url(#isqScaleGrad)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M10 16L6 25H14L10 16Z" stroke="#34D399" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M38 16L34 25H42L38 16Z" stroke="#E5A93C" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="24" cy="8" r="2.3" fill="#E5A93C"/>
+            <circle cx="24" cy="23" r="2" fill="#34D399"/>
+          </svg>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          الاستقراء الاستشاري
+        </h1>
+        <p class="text-sm sm:text-base font-medium text-amber-400/95 mt-1">
+          بمنهج السيد محمد باقر الصدر
+        </p>
+      </header>
+
+      <main class="flex-1">
+        <!-- STAGE 1 -->
+        <section id="isq-stage-1" class="fade-in space-y-5">
+          <div class="glass-card rounded-3xl p-5 text-center border border-emerald-400/15">
+            <h2 class="text-lg sm:text-xl font-bold text-white mb-1">صياغة الفرضية وفحص المقدمات</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              نختبر القرائن الموضوعية والسبب الكافي ونقارن الفرضية المختارة بالفرضيات البديلة
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-2.5 px-1">
+              اختر مجال المسألة:
+            </label>
+            <div class="grid grid-cols-3 gap-2.5" id="isq-category-pills">
+              <button type="button" data-category="business" class="isq-cat-btn glass-pill active rounded-2xl py-3 px-2 text-xs sm:text-sm font-semibold">💼 مشروع تجاري</button>
+              <button type="button" data-category="career" class="isq-cat-btn glass-pill rounded-2xl py-3 px-2 text-xs sm:text-sm font-semibold">🎯 قرار مهني</button>
+              <button type="button" data-category="life" class="isq-cat-btn glass-pill rounded-2xl py-3 px-2 text-xs sm:text-sm font-semibold">🤝 مشكلة حياتية</button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-300/90">وصف الفرضية أو المسألة</span>
+              <button type="button" id="isq-clear-input-btn" class="text-xs text-slate-400 hover:text-slate-200 transition hidden">
+                مسح النص
+              </button>
+            </div>
+
+            <textarea
+              id="isq-problem-input"
+              rows="4"
+              class="w-full bg-slate-950/60 border border-white/10 focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/20 rounded-2xl p-3.5 text-sm sm:text-base text-slate-100 placeholder-slate-400 outline-none transition resize-none leading-relaxed"
+              placeholder="اكتب الفرضية أو القرار بوضوح... (مثال: فتح ورشة أو متجر محلي في ظل منافسة قائمة وتكاليف ثابتة)"
+            ></textarea>
+
+            <button
+              type="button"
+              id="isq-start-btn"
+              class="gold-cta w-full py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>الانتقال إلى تفكيك القرائن</span>
+              <span>←</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-xs font-semibold text-slate-400 px-1">نماذج جاهزة للاختبار الفوري:</p>
+            <button
+              type="button"
+              data-category="business"
+              data-preset="أفكر في إطلاق مشروع خدمي محلي برأس مال متوسط، لكن هناك منافسين قائمين وتكاليف إيجار وتشغيل مستمرة."
+              class="isq-preset-btn glass-pill w-full text-right rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 flex items-center justify-between"
+            >
+              <span>دراسة جدوى مشروع محلي</span>
+              <span class="text-amber-400/80 text-xs">تجربة ←</span>
+            </button>
+            <button
+              type="button"
+              data-category="career"
+              data-preset="أفكر في الانتقال من وضع وظيفي مستقر إلى مسار جديد بدخل أعلى ولكن بعقود أو استقرار أقل وضوحاً."
+              class="isq-preset-btn glass-pill w-full text-right rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 flex items-center justify-between"
+            >
+              <span>موازنة قرار مهني</span>
+              <span class="text-amber-400/80 text-xs">تجربة ←</span>
+            </button>
+            <button
+              type="button"
+              data-category="life"
+              data-preset="أواجه خلافاً متكرراً في شراكة أو علاقة وأوازن بين المعالجة المباشرة أو وضع حدود فاصلة."
+              class="isq-preset-btn glass-pill w-full text-right rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 flex items-center justify-between"
+            >
+              <span>تحليل إشكالية حياتية أو شراكة</span>
+              <span class="text-amber-400/80 text-xs">تجربة ←</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- STAGE 2 -->
+        <section id="isq-stage-2" class="hidden fade-in space-y-5">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 border border-amber-400/20">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <button type="button" id="isq-back-to-1-btn" class="text-xs text-slate-300 hover:text-amber-300 transition">
+                → تعديل نص المسألة
+              </button>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                المرحلة 2: فحص القرائن
+              </span>
+            </div>
+
+            <div class="bg-slate-950/50 rounded-2xl p-3 border border-white/5 mb-3">
+              <p class="text-[11px] text-slate-400 mb-1">الفرضية قيد الفحص:</p>
+              <p id="isq-summary-problem-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs text-slate-300">
+                <span>اكتمال القرائن</span>
+                <span id="isq-progress-text" class="font-bold text-amber-400">0 / 5</span>
+              </div>
+              <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+                <div id="isq-progress-bar" class="h-full bg-gradient-to-l from-amber-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="isq-questions-container" class="space-y-4"></div>
+
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <label for="isq-extra-evidence-input" class="block text-xs font-semibold text-slate-300">
+              قرينة إضافية أو معطى خاص (اختياري):
+            </label>
+            <input
+              id="isq-extra-evidence-input"
+              type="text"
+              placeholder="مثال: لدي شريك خبير يغطي الجانب الفني، أو التزام مالي قادم خلال شهرين..."
+              class="w-full bg-slate-950/60 border border-white/10 focus:border-amber-400/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 outline-none"
+            />
+            <div class="flex items-center gap-4 text-xs text-slate-300 pt-1">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="isq-extra-polarity" value="support" checked class="accent-emerald-400" />
+                <span>تميل لدعم الفرضية</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="isq-extra-polarity" value="oppose" class="accent-rose-400" />
+                <span>تميل للفرضية المنافسة</span>
+              </label>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="isq-calculate-btn"
+            class="gold-cta w-full py-3.5 px-6 rounded-2xl font-bold text-sm sm:text-base cursor-pointer"
+          >
+            حساب الترجيح الاستقرائي وإصدار التقرير
+          </button>
+        </section>
+
+        <!-- STAGE 3 -->
+        <section id="isq-stage-3" class="hidden fade-in space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="isq-edit-evidence-btn" class="glass-pill px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300">
+              ✎ تعديل القرائن
+            </button>
+            <button type="button" id="isq-new-consult-btn" class="glass-pill px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300">
+              + مسألة جديدة
+            </button>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 sm:p-6 border border-amber-400/25 text-center">
+            <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 mb-4">
+              ميزان الترجيح الاستقرائي
+            </span>
+
+            <div class="relative w-36 h-36 mx-auto mb-3 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" />
+                <circle
+                  id="isq-gauge-circle"
+                  class="gauge-ring"
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  fill="none"
+                  stroke="#E5A93C"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="314.16"
+                  stroke-dashoffset="314.16"
+                />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="isq-prob-percentage" class="text-3xl font-extrabold text-white">0%</span>
+                <span class="text-[11px] text-slate-400">ترجيح الفرضية</span>
+              </div>
+            </div>
+
+            <h2 id="isq-verdict-title" class="text-lg sm:text-xl font-extrabold text-amber-300 mb-1.5"></h2>
+            <p id="isq-verdict-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-lg mx-auto"></p>
+            <p id="isq-math-trace" class="text-[11px] text-slate-400 mt-3"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 border border-emerald-500/25 space-y-3">
+              <h3 class="text-sm font-bold text-emerald-300">القرائن الداعمة للفرضية</h3>
+              <ul id="isq-supporting-list" class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed"></ul>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 sm:p-5 border border-rose-500/25 space-y-3">
+              <h3 class="text-sm font-bold text-rose-300">القرائن المنافسة أو المعيقة</h3>
+              <ul id="isq-opposing-list" class="space-y-2 text-xs sm:text-sm text-slate-200 leading-relaxed"></ul>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 sm:p-5 border border-amber-400/20 space-y-2.5">
+            <h3 class="text-sm font-bold text-amber-300">فحص السبب الكافي واستبعاد الوهم والتحيّز</h3>
+            <p id="isq-sufficient-cause-audit" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <div class="glass-card rounded-3xl p-4 sm:p-5 border border-cyan-400/20 space-y-3">
+            <h3 class="text-sm font-bold text-cyan-300">خطوات رفع دقة التقدير قبل الحسم</h3>
+            <ol id="isq-next-steps-list" class="space-y-2 text-xs sm:text-sm text-slate-200 list-decimal list-inside leading-relaxed"></ol>
+          </div>
+
+          <button
+            type="button"
+            id="isq-copy-report-btn"
+            class="glass-pill w-full py-3 px-5 rounded-2xl text-xs sm:text-sm font-semibold text-amber-200"
+          >
+            📋 نسخ التقرير الاستقرائي
+          </button>
+        </section>
+      </main>
+
+      <footer class="mt-8 pt-4 space-y-3 text-center">
+        <div class="glass-card rounded-2xl py-2.5 px-3 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-medium">
+          <span id="isq-step-ind-1" class="text-amber-400 font-bold">1. الفرضية</span>
+          <span class="text-slate-600">←</span>
+          <span id="isq-step-ind-2" class="text-slate-400">2. القرائن</span>
+          <span class="text-slate-600">←</span>
+          <span id="isq-step-ind-3" class="text-slate-400">3. الترجيح</span>
+        </div>
+        <div>
+          <span class="inline-block glass-pill rounded-full px-4 py-1.5 text-[11px] text-slate-400">
+            نموذج استقرائي استشاري • ليس فتوى شرعية
+          </span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const INDUCTIVE_QUESTIONS = {
+        business: [
+          {
+            id: 'precedents',
+            criterion: 'تراكم الشواهد والسوابق',
+            question: '1. كيف تبدو السوابق العملية لمشاريع مماثلة في نفس البيئة والسوق؟',
+            options: [
+              { text: 'سوابق ناجحة ومستقرة بوضوح في نفس البيئة', weight: 22, type: 'support', note: 'وجود سوابق ناجحة ومستقرة يدعم استمرارية الفرضية.' },
+              { text: 'سوابق متباينة (نجاحات مقابل تعثرات واضحة)', weight: 11, type: 'neutral', note: 'تباين السوابق يجعل النجاح مشروطاً بعوامل تشغيلية إضافية.' },
+              { text: 'غياب سوابق موثقة أو غلبة الفشل في التجارب المماثلة', weight: 3, type: 'oppose', note: 'ضعف السوابق أو تعثرها يرفع ترجيح الفرضية المنافسة.' }
+            ]
+          },
+          {
+            id: 'sufficient_cause',
+            criterion: 'اكتمال السبب الكافي والموارد',
+            question: '2. هل تتوفر الموارد والخبرة التشغيلية الكافية لتغطية التأسيس وفترة البدء؟',
+            options: [
+              { text: 'نعم، مع هامش أمان مالي وخبرة تشغيلية مناسبة', weight: 24, type: 'support', note: 'توفر الموارد والهامش يحقق ركناً مهماً من شروط السبب الكافي.' },
+              { text: 'كافية للتأسيس فقط دون هامش أمان للطوارئ', weight: 11, type: 'oppose', note: 'غياب هامش الأمان يضعف قدرة المشروع على امتصاص الصدمات المبكرة.' },
+              { text: 'غير مكتملة أو تعتمد على دين وعائد سريع غير مضمون', weight: 2, type: 'oppose', note: 'نقص الموارد الأساسية يمثل قرينة معارضة قوية.' }
+            ]
+          },
+          {
+            id: 'competing_hyp',
+            criterion: 'الفرضيات المنافسة والعوائق',
+            question: '3. كيف تقف أمام المنافسين المباشرين والتكاليف الثابتة في السوق؟',
+            options: [
+              { text: 'لدي ميزة واضحة وطلب فعلي يمكن الوصول إليه', weight: 20, type: 'support', note: 'وجود ميزة واقعية يحد من تأثير الفرضية المنافسة.' },
+              { text: 'منافسة قائمة وتكاليف ثابتة تتطلب انضباطاً عالياً', weight: 11, type: 'neutral', note: 'المنافسة والتكاليف الثابتة تفرض ضغطاً على هوامش الربح.' },
+              { text: 'تشبع واضح وتفوق كبير للمنافسين دون ميزة تعويضية', weight: 3, type: 'oppose', note: 'تشبع السوق دون ميزة نوعية يرجّح تعثر الحصة السوقية.' }
+            ]
+          },
+          {
+            id: 'bias_check',
+            criterion: 'استبعاد التحيّز والاندفاع',
+            question: '4. ما طبيعة الأساس الذي بُني عليه تقدير النجاح؟',
+            options: [
+              { text: 'حساب تكاليف وأرقام واختبار واقع السوق قدر الإمكان', weight: 18, type: 'support', note: 'الاستناد إلى الأرقام والاختبار يقلل من أثر التحيّز الذاتي.' },
+              { text: 'انطباعات عامة أو آراء شفهية دون تقدير رقمي دقيق', weight: 8, type: 'oppose', note: 'الاعتماد على الانطباع العام قد يخفي تكاليف أو عوائق فعلية.' },
+              { text: 'حماس لحظي أو تقليد حالة مفردة لافتة', weight: 2, type: 'oppose', note: 'تعميم حالة مفردة أو الاندفاع العاطفي يضعف دقة الاستقراء.' }
+            ]
+          },
+          {
+            id: 'reversibility',
+            criterion: 'قابلية التدارك',
+            question: '5. إذا لم تتحقق الفرضية، ما مدى إمكانية التدارك وتقليل الخسارة؟',
+            options: [
+              { text: 'يمكن التعديل أو التوقف بخسارة محدودة ومحتملة', weight: 16, type: 'support', note: 'قابلية التدارك تخفف من كلفة الخطأ في حال تغيّر المعطيات.' },
+              { text: 'الخسارة مؤثرة لكنها لا تهدم الالتزامات الأساسية', weight: 9, type: 'neutral', note: 'تأثير الخسارة متوسط ويتطلب ضبطاً مسبقاً للمخاطر.' },
+              { text: 'تترتب عليها خسارة فادحة أو التزامات يصعب تحملها', weight: 2, type: 'oppose', note: 'فداحة الخسارة المحتملة ترفع الحاجة إلى التريث وتقوية الضمانات.' }
+            ]
+          }
+        ],
+        career: [
+          {
+            id: 'precedents',
+            criterion: 'تراكم الشواهد والسوابق',
+            question: '1. ما مدى ثبات واستقرار المسار أو الجهة المستهدفة بناءً على شواهد واقعية؟',
+            options: [
+              { text: 'شواهد واضحة على الاستقرار والالتزام المهني', weight: 22, type: 'support', note: 'ثبات الشواهد العملية يقوّي ترجيح الاستقرار في الخيار الجديد.' },
+              { text: 'تجربة حديثة أو متغيرة ذات فرص ومخاطر متقاربة', weight: 11, type: 'neutral', note: 'حداثة المسار تجعل الشواهد غير مكتملة وتستدعي الحذر.' },
+              { text: 'شواهد على عدم الاستقرار أو عدم الوفاء بالالتزامات', weight: 2, type: 'oppose', note: 'وجود قرائن عدم الاستقرار يضعف ترجيح المسار البديل.' }
+            ]
+          },
+          {
+            id: 'sufficient_cause',
+            criterion: 'اكتمال السبب الكافي والمهارات',
+            question: '2. هل تتوفر لديك القدرات والمهارات المطلوبة لأداء الدور بكفاءة؟',
+            options: [
+              { text: 'نعم، تتطابق خبرتي ومهاراتي مع المتطلبات الفعلية', weight: 24, type: 'support', note: 'تطابق المهارة مع الدور يرفع احتمال النجاح العملي.' },
+              { text: 'أملك الأساسيات وأحتاج فترة تعلم وتأقلم', weight: 12, type: 'neutral', note: 'فجوة التكيف تتطلب وقتاً وجهداً قبل بلوغ الكفاءة الكاملة.' },
+              { text: 'المجال جديد كلياً وتنقصني الخبرة المباشرة فيه', weight: 3, type: 'oppose', note: 'نقص الخبرة المباشرة يزيد احتمالات التعثر الأولي.' }
+            ]
+          },
+          {
+            id: 'competing_hyp',
+            criterion: 'موازنة البدائل',
+            question: '3. كيف تقارن العائد المتوقع بالبديل الحالي؟',
+            options: [
+              { text: 'تحسن ملموس وواضح في الدخل أو المسار دون إخلال جوهري', weight: 20, type: 'support', note: 'رجحان العائد الصافي يدعم الانتقال مقارنة بالبقاء.' },
+              { text: 'مكسب مالي مقابل تراجع في الأمان أو زيادة في العبء', weight: 11, type: 'neutral', note: 'تعارض المزايا يجعل القرار حساساً لترتيب الأولويات الشخصية.' },
+              { text: 'ترك وضع مستقر مقابل وعود غير موثقة أو غير مؤكدة', weight: 2, type: 'oppose', note: 'التضحية بالمستقر مقابل غير الموثق يضعف وجاهة التغيير.' }
+            ]
+          },
+          {
+            id: 'bias_check',
+            criterion: 'استبعاد الانفعال',
+            question: '4. هل القرار مبني على تقييم هادئ أم على ضغط لحظي؟',
+            options: [
+              { text: 'تقييم متأنٍ ومقارنة موضوعية لعدة جوانب', weight: 18, type: 'support', note: 'التأني وتعدد الجوانب يحدان من أثر الانفعال اللحظي.' },
+              { text: 'مزيج من الرغبة في التطور وضغط ظرفي حالي', weight: 10, type: 'neutral', note: 'الضغط الظرفي قد يبالغ في تقييم جاذبية البديل.' },
+              { text: 'ردة فعل سريعة للهروب من خلاف أو ضغط آني', weight: 2, type: 'oppose', note: 'قرارات الهروب الآني غالباً ما تغفل مخاطر الوجهة الجديدة.' }
+            ]
+          },
+          {
+            id: 'reversibility',
+            criterion: 'هامش الأمان والرجعة',
+            question: '5. ما مدى توفر هامش أمان مالي وخيارات بديلة عند الحاجة؟',
+            options: [
+              { text: 'يوجد احتياطي مالي وبدائل معقولة في حال لم يناسبني', weight: 16, type: 'support', note: 'توفر الاحتياطي والبدائل يقلل من كلفة عدم التوفيق.' },
+              { text: 'احتياطي محدود يكفي لفترة قصيرة فقط', weight: 8, type: 'neutral', note: 'محدودية الاحتياطي تضيق المهلة الزمنية للتكيف.' },
+              { text: 'لا يوجد احتياطي وأي تعثر سيسبب أزمة فورية', weight: 2, type: 'oppose', note: 'انعدام هامش الأمان يجعل المخاطرة عالية.' }
+            ]
+          }
+        ],
+        life: [
+          {
+            id: 'precedents',
+            criterion: 'تراكم الشواهد',
+            question: '1. هل ما تبني عليه قرارك نمط متكرر ومثبت أم واقعة فردية؟',
+            options: [
+              { text: 'نمط متكرر وواضح عبر مواقف متعددة مباشرة', weight: 22, type: 'support', note: 'تكرار النمط عبر مواقف متعددة يقوّي الاستنتاج الاستقرائي.' },
+              { text: 'مواقف محدودة مرتبطة بظروف أو ضغوط خاصة', weight: 11, type: 'neutral', note: 'ارتباط المواقف بظروف خاصة يمنع التعميم الجازم.' },
+              { text: 'حادثة واحدة أو نقل غير مباشر لم يُتحقق منه', weight: 2, type: 'oppose', note: 'الاعتماد على واقعة مفردة أو نقل غير محقق يضعف الترجيح.' }
+            ]
+          },
+          {
+            id: 'sufficient_cause',
+            criterion: 'استنفاد المعالجة',
+            question: '2. هل تم اختبار الحوار الهادئ أو المعالجة المباشرة قبل الحسم؟',
+            options: [
+              { text: 'نعم، جُرّبت المعالجة المباشرة والواضحة دون نتيجة كافية', weight: 22, type: 'support', note: 'استنفاد المعالجة المباشرة يمنح القرار الحاسم مسوغاً أقوى.' },
+              { text: 'محاولات جزئية لم تُطرح فيها الحدود بوضوح كامل', weight: 12, type: 'neutral', note: 'عدم وضوح الحدود يبقي احتمال الاستجابة قائماً عند وضوح الطرح.' },
+              { text: 'لم يُطرح الأمر بوضوح بعد والقرار استباقي', weight: 3, type: 'oppose', note: 'الحسم قبل الفحص المباشر يرفع احتمال الخطأ في التشخيص.' }
+            ]
+          },
+          {
+            id: 'competing_hyp',
+            criterion: 'الفرضيات البديلة',
+            question: '3. هل فُحصت تفسيرات أخرى محتملة مثل سوء الفهم أو الظروف الخارجية؟',
+            options: [
+              { text: 'نعم، تم فحص التفسيرات البديلة وموازنتها بالقرائن', weight: 20, type: 'support', note: 'فحص التفسيرات البديلة يرفع موضوعية التشخيص.' },
+              { text: 'يحتمل وجود سوء فهم أو ضغط خارجي مؤثر', weight: 10, type: 'neutral', note: 'احتمال سوء الفهم يستدعي التثبت قبل اتخاذ خطوة نهائية.' },
+              { text: 'لم يُفترض سبب آخر غير التفسير السلبي المباشر', weight: 3, type: 'oppose', note: 'إهمال التفسيرات البديلة يضعف التوازن الموضوعي.' }
+            ]
+          },
+          {
+            id: 'bias_check',
+            criterion: 'الصفاء الذهني',
+            question: '4. ما حالتك النفسية والذهنية أثناء هذا التقييم؟',
+            options: [
+              { text: 'هدوء نسبي وقدرة على النظر بإنصاف إلى الجوانب المختلفة', weight: 20, type: 'support', note: 'الهدوء النسبي يساعد على وزن القرائن دون تشويه انفعالي.' },
+              { text: 'توتر أو انشغال ذهني مع محاولة ضبط النفس', weight: 11, type: 'neutral', note: 'التوتر قد يؤثر على دقة التقدير ويستدعي مهلة قصيرة.' },
+              { text: 'غضب حاد أو ضغط شديد في اللحظة الراهنة', weight: 2, type: 'oppose', note: 'الحدة الانفعالية تعيق التقدير الموضوعي للعواقب.' }
+            ]
+          },
+          {
+            id: 'reversibility',
+            criterion: 'إمكانية المراجعة',
+            question: '5. هل القرار قابل للتعديل أو التدرج أم أنه نهائي يصعب تداركه؟',
+            options: [
+              { text: 'خطوة متدرجة أو قابلة للمراجعة والتعديل', weight: 16, type: 'support', note: 'التدرج وقابلية المراجعة يقللان من كلفة أي تقدير غير دقيق.' },
+              { text: 'آثاره متوسطة ويحتاج وقتاً لإعادة التوازن', weight: 9, type: 'neutral', note: 'يتطلب تدرجاً وتهيئة لتقليل الأثر الجانبي.' },
+              { text: 'نهائي وحاد ويصعب تدارك آثاره لاحقاً', weight: 3, type: 'oppose', note: 'نهائية الأثر تستوجب أعلى درجات التثبت.' }
+            ]
+          }
+        ]
+      };
+
+      const root = document.getElementById('istiqra-app');
+      const state = {
+        currentStage: 1,
+        category: 'business',
+        problemText: '',
+        answers: {},
+        extraEvidence: '',
+        extraPolarity: 'support'
+      };
+
+      const stage1El = root.querySelector('#isq-stage-1');
+      const stage2El = root.querySelector('#isq-stage-2');
+      const stage3El = root.querySelector('#isq-stage-3');
+      const problemInput = root.querySelector('#isq-problem-input');
+      const clearInputBtn = root.querySelector('#isq-clear-input-btn');
+      const questionsContainer = root.querySelector('#isq-questions-container');
+      let toastTimer = null;
+
+      function showToast(message) {
+        const toastBox = root.querySelector('#isq-toast-box');
+        root.querySelector('#isq-toast-message').textContent = message;
+        toastBox.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 3000);
+      }
+
+      function updateStepIndicators(step) {
+        state.currentStage = step;
+        [1, 2, 3].forEach(num => {
+          const el = root.querySelector(`#isq-step-ind-${num}`);
+          el.className = num === step
+            ? 'text-amber-400 font-bold transition-colors'
+            : num < step
+              ? 'text-emerald-400 font-semibold transition-colors'
+              : 'text-slate-500 transition-colors';
+        });
+        stage1El.classList.toggle('hidden', step !== 1);
+        stage2El.classList.toggle('hidden', step !== 2);
+        stage3El.classList.toggle('hidden', step !== 3);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setCategory(cat) {
+        state.category = cat;
+        state.answers = {};
+        root.querySelectorAll('.isq-cat-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.category === cat);
+        });
+      }
+
+      root.querySelectorAll('.isq-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCategory(btn.dataset.category));
+      });
+
+      problemInput.addEventListener('input', () => {
+        state.problemText = problemInput.value.trim();
+        clearInputBtn.classList.toggle('hidden', state.problemText.length === 0);
+      });
+
+      clearInputBtn.addEventListener('click', () => {
+        problemInput.value = '';
+        state.problemText = '';
+        clearInputBtn.classList.add('hidden');
+        problemInput.focus();
+      });
+
+      root.querySelectorAll('.isq-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setCategory(btn.dataset.category);
+          problemInput.value = btn.dataset.preset;
+          state.problemText = btn.dataset.preset;
+          clearInputBtn.classList.remove('hidden');
+          showToast('تم تحميل النموذج — انتقل إلى فحص القرائن');
+        });
+      });
+
+      root.querySelector('#isq-start-btn').addEventListener('click', () => {
+        const text = problemInput.value.trim();
+        if (text.length < 10) {
+          showToast('اكتب وصفاً أوضح (10 أحرف على الأقل) لتكوين فرضية قابلة للفحص.');
+          problemInput.focus();
+          return;
+        }
+        state.problemText = text;
+        renderStage2();
+        updateStepIndicators(2);
+      });
+
+      function renderStage2() {
+        root.querySelector('#isq-summary-problem-text').textContent = state.problemText;
+        const questions = INDUCTIVE_QUESTIONS[state.category];
+        questionsContainer.innerHTML = '';
+
+        questions.forEach(q => {
+          const card = document.createElement('div');
+          card.className = 'glass-card rounded-3xl p-4 sm:p-5 space-y-3';
+          card.innerHTML = `
+            <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+              ${q.criterion}
+            </span>
+            <h3 class="text-sm sm:text-base font-bold text-white leading-snug">${q.question}</h3>
+          `;
+
+          const optionsWrapper = document.createElement('div');
+          optionsWrapper.className = 'space-y-2 pt-1';
+
+          q.options.forEach((opt, optIdx) => {
+            const isSelected = state.answers[q.id] === optIdx;
+            const optBtn = document.createElement('button');
+            optBtn.type = 'button';
+            optBtn.className = `option-card w-full text-right rounded-2xl p-3.5 text-xs sm:text-sm text-slate-200 flex items-center justify-between gap-3 ${isSelected ? 'selected' : ''}`;
+            optBtn.innerHTML = `
+              <span class="leading-relaxed">${opt.text}</span>
+              <span class="w-5 h-5 rounded-full border flex-shrink-0 flex items-center justify-center ${isSelected ? 'border-amber-400 bg-amber-400/20' : 'border-slate-600'}">
+                ${isSelected ? '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>' : ''}
+              </span>
+            `;
+            optBtn.addEventListener('click', () => {
+              state.answers[q.id] = optIdx;
+              renderStage2();
+            });
+            optionsWrapper.appendChild(optBtn);
+          });
+
+          card.appendChild(optionsWrapper);
+          questionsContainer.appendChild(card);
+        });
+
+        updateEvidenceProgress();
+      }
+
+      function updateEvidenceProgress() {
+        const questions = INDUCTIVE_QUESTIONS[state.category];
+        const answeredCount = Object.keys(state.answers).length;
+        root.querySelector('#isq-progress-text').textContent = `${answeredCount} / ${questions.length}`;
+        root.querySelector('#isq-progress-bar').style.width = `${(answeredCount / questions.length) * 100}%`;
+      }
+
+      root.querySelector('#isq-back-to-1-btn').addEventListener('click', () => updateStepIndicators(1));
+
+      root.querySelector('#isq-calculate-btn').addEventListener('click', () => {
+        const questions = INDUCTIVE_QUESTIONS[state.category];
+        const answeredCount = Object.keys(state.answers).length;
+        if (answeredCount < questions.length) {
+          showToast(`أجب عن جميع الأسئلة (${answeredCount} من ${questions.length}) لإتمام الحساب.`);
+          return;
+        }
+        state.extraEvidence = root.querySelector('#isq-extra-evidence-input').value.trim();
+        const polarityEl = root.querySelector('input[name="isq-extra-polarity"]:checked');
+        state.extraPolarity = polarityEl ? polarityEl.value : 'support';
+        generateInductiveReport();
+        updateStepIndicators(3);
+      });
+
+      function generateInductiveReport() {
+        const questions = INDUCTIVE_QUESTIONS[state.category];
+        let baseScore = 0;
+        const supporting = [];
+        const opposing = [];
+        let missingSufficientCause = false;
+        let highBiasDetected = false;
+
+        questions.forEach(q => {
+          const chosenIdx = state.answers[q.id];
+          const chosenOpt = q.options[chosenIdx];
+          baseScore += chosenOpt.weight;
+
+          if (chosenOpt.type === 'support') {
+            supporting.push(chosenOpt.note);
+          } else if (chosenOpt.type === 'oppose') {
+            opposing.push(chosenOpt.note);
+          } else {
+            opposing.push(`غير محسوم (${q.criterion}): ${chosenOpt.note}`);
+          }
+
+          if (q.id === 'sufficient_cause' && chosenIdx > 0) {
+            missingSufficientCause = true;
+          }
+          if (q.id === 'bias_check' && chosenIdx > 0) {
+            highBiasDetected = true;
+          }
+        });
+
+        const adjustments = [];
+        let adjustedScore = baseScore;
+
+        if (state.extraEvidence) {
+          if (state.extraPolarity === 'support') {
+            adjustedScore += 6;
+            adjustments.push('+6% قرينة إضافية داعمة');
+            supporting.push(`قرينة إضافية: «${escapeHtml(state.extraEvidence)}» (تحتاج تحققاً واقعياً).`);
+          } else {
+            adjustedScore -= 6;
+            adjustments.push('-6% قرينة إضافية معيقة');
+            opposing.push(`قرينة إضافية: «${escapeHtml(state.extraEvidence)}» (تزيد كلفة أو احتمال الفرضية المنافسة).`);
+          }
+        }
+
+        if (missingSufficientCause && adjustedScore > 65) {
+          const before = adjustedScore;
+          adjustedScore = Math.round(adjustedScore * 0.85);
+          adjustments.push(`كبح لنقص السبب الكافي (${before}% ← ${adjustedScore}%)`);
+        }
+
+        if (highBiasDetected && adjustedScore > 60) {
+          const before = adjustedScore;
+          adjustedScore = Math.round(adjustedScore * 0.88);
+          adjustments.push(`كبح لاحتمال التحيّز (${before}% ← ${adjustedScore}%)`);
+        }
+
+        const finalProbability = Math.max(10, Math.min(92, adjustedScore));
+
+        const circle = root.querySelector('#isq-gauge-circle');
+        const circumference = 2 * Math.PI * 50;
+        const offset = circumference - (finalProbability / 100) * circumference;
+
+        let strokeColor = '#E5A93C';
+        let verdictTitle = '';
+        let verdictSummary = '';
+
+        if (finalProbability >= 72) {
+          strokeColor = '#10B981';
+          verdictTitle = 'ترجيح مرتفع نسبياً للفرضية المختارة';
+          verdictSummary = 'تتضافر القرائن المدروسة وتتوفر شروط جوهرية تدعم الفرضية، مع ضرورة متابعة المتغيرات أثناء التطبيق.';
+        } else if (finalProbability >= 48) {
+          strokeColor = '#E5A93C';
+          verdictTitle = 'ترجيح وسط أو متقارب مع البدائل';
+          verdictSummary = 'القرائن متقاربة أو تنقصها شروط داعمة؛ تعزيز المقدمات الناقصة قبل الالتزام الكامل يرفع وضوح الرؤية.';
+        } else {
+          strokeColor = '#F43F5E';
+          verdictTitle = 'ترجيح منخفض أو رجحان الفرضية المنافسة';
+          verdictSummary = 'القرائن المعيقة أو غياب الشروط الأساسية يضعف الفرضية حالياً؛ إعادة النظر أو تقوية المقدمات أجدى قبل الإقدام.';
+        }
+
+        circle.style.stroke = strokeColor;
+        setTimeout(() => {
+          circle.style.strokeDashoffset = offset;
+        }, 60);
+
+        animateCounter('isq-prob-percentage', finalProbability);
+        const titleEl = root.querySelector('#isq-verdict-title');
+        titleEl.textContent = verdictTitle;
+        titleEl.style.color = strokeColor;
+        root.querySelector('#isq-verdict-summary').textContent = verdictSummary;
+        root.querySelector('#isq-math-trace').textContent = adjustments.length
+          ? `مجموع القرائن الأولي: ${baseScore}% | التعديلات: ${adjustments.join(' • ')}`
+          : `مجموع القرائن الأولي: ${baseScore}% دون تعديلات إضافية.`;
+
+        root.querySelector('#isq-supporting-list').innerHTML = supporting.length
+          ? supporting.map(item => `<li class="flex items-start gap-2"><span class="text-emerald-400">✓</span><span>${item}</span></li>`).join('')
+          : `<li class="text-slate-400">لا توجد قرائن داعمة قوية في الإجابات الحالية.</li>`;
+
+        root.querySelector('#isq-opposing-list').innerHTML = opposing.length
+          ? opposing.map(item => `<li class="flex items-start gap-2"><span class="text-rose-400">!</span><span>${item}</span></li>`).join('')
+          : `<li class="text-slate-400">لا توجد قرائن معيقة بارزة في الإجابات الحالية.</li>`;
+
+        const auditEl = root.querySelector('#isq-sufficient-cause-audit');
+        if (missingSufficientCause && highBiasDetected) {
+          auditEl.textContent = 'يظهر نقص في شرط من شروط السبب الكافي (الموارد أو الاستنفاد أو الملاءمة) مع احتمال تأثر التقدير بانطباع عام أو ضغط آني؛ استكمال الشروط المادية واختبارها واقعياً أولاً يضبط التقدير.';
+        } else if (missingSufficientCause) {
+          auditEl.textContent = 'توجد فجوة في شروط السبب الكافي أو قابلية التدارك؛ معالجة هذه الفجوة مباشرة تؤثر في النتيجة أكثر من الاعتماد على التفاؤل وحده.';
+        } else if (highBiasDetected) {
+          auditEl.textContent = 'يُحتمل وجود أثر للانطباع العام أو الظرف الآني في التقييم؛ التحقق بأرقام أو شواهد محايدة يقلل من هامش الخطأ.';
+        } else {
+          auditEl.textContent = 'تبدو الشروط الأساسية وتوازن التقدير متماسكة نسبياً وفق المعطيات المدخلة، مع بقاء التقدير احتمالياً لا قطعياً.';
+        }
+
+        const stepsByCat = {
+          business: [
+            'اختبار الفكرة في نطاق محدود أو بعينة فعلية قبل إنفاق كامل رأس المال.',
+            'تحديد حد أقصى للخسارة واحتياطي تشغيل يغطي فترة البدء دون ضغط.',
+            'مراجعة التكاليف الثابتة والبدائل المنافسة بأرقام واقعية.'
+          ],
+          career: [
+            'التحقق من الشروط والالتزامات الفعلية للخيار الجديد مقارنة بالوضع الحالي.',
+            'تأمين احتياطي مالي يغطي فترة الانتقال أو التكيف.',
+            'تحديد معيار واضح لتقييم التجربة بعد فترة زمنية محددة.'
+          ],
+          life: [
+            'إعطاء مهلة زمنية كافية لتهدئة أي انفعال قبل اتخاذ خطوة حاسمة.',
+            'التحقق المباشر من الوقائع واستبعاد التفسيرات غير المثبتة.',
+            'اختيار خطوة متدرجة أو قابلة للمراجعة كلما أمكن.'
+          ]
+        };
+
+        root.querySelector('#isq-next-steps-list').innerHTML = stepsByCat[state.category]
+          .map(step => `<li class="pr-1">${step}</li>`)
+          .join('');
+      }
+
+      function animateCounter(elementId, target) {
+        const el = root.querySelector(`#${elementId}`);
+        let current = 0;
+        const stepTime = 16;
+        const steps = 32;
+        const increment = target / steps;
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = `${Math.round(current)}%`;
+        }, stepTime);
+      }
+
+      function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m]));
+      }
+
+      root.querySelector('#isq-edit-evidence-btn').addEventListener('click', () => updateStepIndicators(2));
+
+      root.querySelector('#isq-new-consult-btn').addEventListener('click', () => {
+        state.answers = {};
+        state.extraEvidence = '';
+        state.extraPolarity = 'support';
+        root.querySelector('#isq-extra-evidence-input').value = '';
+        problemInput.value = '';
+        state.problemText = '';
+        clearInputBtn.classList.add('hidden');
+        updateStepIndicators(1);
+      });
+
+      root.querySelector('#isq-copy-report-btn').addEventListener('click', async () => {
+        const prob = root.querySelector('#isq-prob-percentage').textContent;
+        const title = root.querySelector('#isq-verdict-title').textContent;
+        const summary = root.querySelector('#isq-verdict-summary').textContent;
+        const audit = root.querySelector('#isq-sufficient-cause-audit').textContent;
+
+        const reportText = [
+          '📊 تقرير الاستقراء الاستشاري',
+          `• المسألة: ${state.problemText}`,
+          `• الترجيح: ${prob} — ${title}`,
+          `• الخلاصة: ${summary}`,
+          `• فحص السبب الكافي: ${audit}`,
+          '— ملاحظة: تحليل استقرائي استشاري وليس فتوى شرعية.'
+        ].join('\n');
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(reportText);
+            showToast('تم نسخ التقرير إلى الحافظة');
+            return;
+          }
+        } catch (_) {}
+
+        const tempArea = document.createElement('textarea');
+        tempArea.value = reportText;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('تم نسخ التقرير إلى الحافظة');
+        } catch (err) {
+          showToast('تعذر النسخ التلقائي على هذا الجهاز');
+        }
+        document.body.removeChild(tempArea);
+      });
+    })();
+  </script>
+</body>
+</html>
